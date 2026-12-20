@@ -3,7 +3,9 @@
 from dataclasses import dataclass
 import json
 import re
+import sys
 from urllib.error import URLError
+from urllib.parse import parse_qsl, urlencode, urlsplit, urlunsplit
 from urllib.request import Request, urlopen
 
 GITHUB_REPOSITORY = "FunkyDrama/WayfairFlatMakerByDK"
@@ -61,6 +63,30 @@ def fetch_latest_release() -> ReleaseInfo | None:
     if not isinstance(version, str) or not isinstance(page_url, str):
         return None
     return ReleaseInfo(version=version.lstrip("v"), page_url=page_url)
+
+
+def direct_download_url(url: str) -> str:
+    """Make a Dropbox share link start the download instead of a preview page."""
+
+    parts = urlsplit(url)
+    if not parts.netloc.lower().endswith("dropbox.com"):
+        return url
+    query = dict(parse_qsl(parts.query, keep_blank_values=True))
+    query["dl"] = "1"
+    return urlunsplit(
+        (parts.scheme, parts.netloc, parts.path, urlencode(query), parts.fragment)
+    )
+
+
+def platform_download_url(
+    macos_url: str, windows_url: str, platform: str = sys.platform
+) -> str:
+    """Return the build link for the running platform, or ``""`` if none is set."""
+
+    url = {"darwin": macos_url, "win32": windows_url}.get(platform, "").strip()
+    if urlsplit(url).scheme not in {"http", "https"}:
+        return ""
+    return direct_download_url(url)
 
 
 def find_available_update(current_version: str) -> ReleaseInfo | None:

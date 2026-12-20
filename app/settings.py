@@ -44,6 +44,11 @@ class AppSettings(BaseSettings):
     gemini_api_key: str = ""
     gemini_model: str = "gemini-3.5-flash"
     gemini_fallback_model: str = "gemini-2.5-flash"
+    # Private links to the latest build of each platform, offered when an update
+    # is available. They live in .env because the repository is public and the
+    # builds contain the API key.
+    download_url_macos: str = ""
+    download_url_windows: str = ""
 
     model_config = SettingsConfigDict(
         env_file=_find_env_file(),

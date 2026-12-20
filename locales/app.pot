@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-25 17:50+0200\n"
+"POT-Creation-Date: 2026-12-20 10:09+0200\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -17,96 +17,106 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app/builder.py:25 app/ui_ops.py:81
+#: app/builder.py:25 app/ui_ops.py:96
 msgid "Language"
 msgstr ""
 
-#: app/builder.py:35 app/submission.py:64 app/ui_ops.py:72
+#: app/builder.py:35 app/submission.py:55 app/ui_ops.py:87
 msgid ""
 "Does the design have personalization\n"
 "(e.g., text from the client)?"
 msgstr ""
 
-#: app/builder.py:52 app/submission.py:55 app/ui_ops.py:70
+#: app/builder.py:52 app/submission.py:46 app/ui_ops.py:85
 msgid "Does the design have color variations?"
 msgstr ""
 
-#: app/builder.py:80 app/flat_maker.py:780 app/messages.py:26 app/ui_ops.py:84
+#: app/builder.py:80 app/flat_maker.py:787 app/messages.py:26 app/ui_ops.py:99
 msgid "✨ Suggest title & keywords"
 msgstr ""
 
-#: app/builder.py:103 app/submission.py:366 app/ui_ops.py:86
+#: app/builder.py:103 app/submission.py:357 app/ui_ops.py:101
 msgid "Generate Spreadsheet"
 msgstr ""
 
-#: app/builder.py:121 app/flat_maker.py:214 app/flat_maker.py:262
-#: app/ui_ops.py:87
+#: app/builder.py:121 app/flat_maker.py:238 app/flat_maker.py:286
+#: app/ui_ops.py:102
 msgid "Save report for the developer"
 msgstr ""
 
-#: app/builder.py:128 app/ui_ops.py:74
+#: app/builder.py:128 app/ui_ops.py:89
 msgid "Sizes"
 msgstr ""
 
-#: app/builder.py:130 app/ui_ops.py:75
+#: app/builder.py:130 app/ui_ops.py:90
 msgid "Print Type"
 msgstr ""
 
-#: app/builder.py:133 app/ui_ops.py:76
+#: app/builder.py:133 app/ui_ops.py:91
 msgid "Decals"
 msgstr ""
 
-#: app/builder.py:134 app/ui_ops.py:77
+#: app/builder.py:134 app/ui_ops.py:92
 msgid "Wallpapers"
 msgstr ""
 
-#: app/builder.py:140 app/ui_ops.py:78
+#: app/builder.py:140 app/ui_ops.py:93
 msgid "Listing Title"
 msgstr ""
 
-#: app/builder.py:148 app/ui_ops.py:80
+#: app/builder.py:148 app/ui_ops.py:95
 msgid "e.g.: VN007"
 msgstr ""
 
-#: app/builder.py:153 app/ui_ops.py:82
+#: app/builder.py:153 app/ui_ops.py:97
 msgid "Keywords"
 msgstr ""
 
-#: app/builder.py:155 app/ui_ops.py:64
+#: app/builder.py:155 app/ui_ops.py:79
 msgid "e.g. (in plural): Dog Wall Stickers"
 msgstr ""
 
-#: app/flat_maker.py:188
+#: app/flat_maker.py:199
 msgid "Update available"
 msgstr ""
 
-#: app/flat_maker.py:191
+#: app/flat_maker.py:204
 #, python-format
 msgid "Version %(new)s is available. You are using version %(current)s."
 msgstr ""
 
-#: app/flat_maker.py:196
+#: app/flat_maker.py:211
+msgid ""
+"Download the archive, close the app, and replace the old version with the"
+" new one."
+msgstr ""
+
+#: app/flat_maker.py:220
 msgid "Skip this version"
 msgstr ""
 
-#: app/flat_maker.py:197
+#: app/flat_maker.py:221
 msgid "Later"
 msgstr ""
 
-#: app/flat_maker.py:199
+#: app/flat_maker.py:223
+msgid "Download"
+msgstr ""
+
+#: app/flat_maker.py:223
 msgid "How to update"
 msgstr ""
 
-#: app/flat_maker.py:235
+#: app/flat_maker.py:259
 msgid "Could not save the report."
 msgstr ""
 
-#: app/flat_maker.py:243
+#: app/flat_maker.py:267
 #, python-format
 msgid "Report saved: %(file)s"
 msgstr ""
 
-#: app/flat_maker.py:313
+#: app/flat_maker.py:337
 #, python-format
 msgid ""
 "AI check: the design covers only about %(percent)s%% of the main image, "
@@ -114,86 +124,105 @@ msgid ""
 " still continue."
 msgstr ""
 
-#: app/flat_maker.py:360
+#: app/flat_maker.py:384
 msgid "AI is checking the main image..."
 msgstr ""
 
-#: app/flat_maker.py:366
+#: app/flat_maker.py:390
 msgid "AI check: the main image looks good."
 msgstr ""
 
-#: app/flat_maker.py:431
-msgid "Width/height swapped?"
+#: app/flat_maker.py:442
+msgid "AI: horizontal design"
 msgstr ""
 
-#: app/flat_maker.py:433
-msgid "Proportions off?"
+#: app/flat_maker.py:444
+msgid "AI: vertical design"
 msgstr ""
 
-#: app/flat_maker.py:447
-msgid "Swap width and height"
+#: app/flat_maker.py:448
+msgid "Horizontal"
 msgstr ""
 
 #: app/flat_maker.py:449
-#, python-format
-msgid "Use %(size)s to keep the design's proportions"
+msgid "Vertical"
 msgstr ""
 
-#: app/flat_maker.py:515
+#: app/flat_maker.py:450
+msgid "Square"
+msgstr ""
+
+#: app/flat_maker.py:500 app/ui_ops.py:112
+msgid "Width"
+msgstr ""
+
+#: app/flat_maker.py:500 app/ui_ops.py:115
+msgid "Height"
+msgstr ""
+
+#: app/flat_maker.py:508
 msgid "Check the sizes"
 msgstr ""
 
-#: app/flat_maker.py:520
+#: app/flat_maker.py:513
 msgid ""
-"These sizes do not match the design: width and height look swapped or the"
-" proportions differ. Width is the horizontal side. Suggested fixes:"
+"On the main image the AI sees a horizontal design (wider than tall), but "
+"these sizes are taller than wide:"
 msgstr ""
 
-#: app/flat_maker.py:531
-msgid "Cancel"
+#: app/flat_maker.py:519
+msgid ""
+"On the main image the AI sees a vertical design (taller than wide), but "
+"these sizes are wider than tall:"
 msgstr ""
 
-#: app/flat_maker.py:534
-msgid "Keep as entered"
+#: app/flat_maker.py:527
+msgid ""
+"Width is the horizontal side. The AI can be wrong, so nothing is changed "
+"for you: the sizes go into the file exactly as entered."
 msgstr ""
 
 #: app/flat_maker.py:537
-msgid "Fix and continue"
+msgid "Continue as entered"
 msgstr ""
 
-#: app/flat_maker.py:584
+#: app/flat_maker.py:540
+msgid "Go back"
+msgstr ""
+
+#: app/flat_maker.py:590
 msgid "The image could not be loaded. Check the link."
 msgstr ""
 
-#: app/flat_maker.py:734 app/messages.py:24
+#: app/flat_maker.py:741 app/messages.py:24
 #, python-format
 msgid "Enter a valid URL for %(field)s."
 msgstr ""
 
-#: app/flat_maker.py:735 app/ui_ops.py:108 app/ui_ops.py:203
+#: app/flat_maker.py:742 app/ui_ops.py:123 app/ui_ops.py:218
 msgid "Image Link"
 msgstr ""
 
-#: app/flat_maker.py:745 app/messages.py:27 app/submission.py:282
+#: app/flat_maker.py:752 app/messages.py:27 app/submission.py:273
 msgid "Generating..."
 msgstr ""
 
-#: app/flat_maker.py:759 app/messages.py:28
+#: app/flat_maker.py:766 app/messages.py:28
 msgid "Title and keywords generated"
 msgstr ""
 
-#: app/flat_maker.py:773 app/messages.py:50
+#: app/flat_maker.py:780 app/messages.py:50
 msgid ""
 "AI could not generate a title and keywords. Try again or fill them "
 "manually."
 msgstr ""
 
-#: app/flat_maker.py:809
+#: app/flat_maker.py:816
 #, python-format
 msgid "Please choose Yes or No for %(field)s."
 msgstr ""
 
-#: app/flat_maker.py:922
+#: app/flat_maker.py:923
 msgid "Choose a folder to save the file"
 msgstr ""
 
@@ -239,7 +268,7 @@ msgstr ""
 msgid "Links are not allowed in %(field)s."
 msgstr ""
 
-#: app/messages.py:25 app/ui_ops.py:63
+#: app/messages.py:25 app/ui_ops.py:78
 msgid "e.g. (in plural): Dog Wallpapers"
 msgstr ""
 
@@ -281,7 +310,7 @@ msgstr ""
 msgid "AI generation failed. Standard template text was used."
 msgstr ""
 
-#: app/messages.py:38 app/submission.py:174
+#: app/messages.py:38 app/submission.py:165
 msgid "AI text generation failed. Standard template text was used."
 msgstr ""
 
@@ -317,46 +346,38 @@ msgid ""
 "fill them manually."
 msgstr ""
 
-#: app/messages.py:51 app/submission.py:351
+#: app/messages.py:51 app/submission.py:342
 msgid "Could not load price data. Check your internet connection and try again."
 msgstr ""
 
-#: app/submission.py:95 app/ui_ops.py:156
+#: app/submission.py:86 app/ui_ops.py:171
 #, python-format
 msgid "Up to %(count)s image links are allowed for this print type."
 msgstr ""
 
-#: app/submission.py:116
+#: app/submission.py:107
 #, python-format
 msgid "Spreadsheet generated: %(file)s"
 msgstr ""
 
-#: app/submission.py:130
+#: app/submission.py:121
 msgid "Open file"
 msgstr ""
 
-#: app/submission.py:135
+#: app/submission.py:126
 msgid "Show in folder"
 msgstr ""
 
-#: app/submission.py:360
+#: app/submission.py:351
 #, python-format
 msgid "Error: %(err)s"
 msgstr ""
 
-#: app/ui_ops.py:88 app/ui_ops.py:90
+#: app/ui_ops.py:103 app/ui_ops.py:105
 msgid "Yes"
 msgstr ""
 
-#: app/ui_ops.py:89 app/ui_ops.py:91
+#: app/ui_ops.py:104 app/ui_ops.py:106
 msgid "No"
-msgstr ""
-
-#: app/ui_ops.py:97
-msgid "Width"
-msgstr ""
-
-#: app/ui_ops.py:100
-msgid "Height"
 msgstr ""
 

@@ -19,16 +19,18 @@ ERROR_HIGHLIGHT_DURATION_SECONDS: int = 5
 ERROR_SNACKBAR_DURATION_MS: int = 7000
 SUCCESS_SNACKBAR_DURATION_MS: int = 10000
 
+# (width, height). The price sheet and part numbers list wallpapers as
+# height x width ("50x75" is 50 high and 75 wide), so the pairs are flipped here.
 WALLPAPER_SIZE_PRESETS: tuple[SizePreset, ...] = (
-    (8, 10),
-    (50, 75),
-    (60, 96),
-    (70, 100),
-    (80, 120),
-    (100, 120),
-    (100, 144),
-    (110, 165),
-    (120, 165),
+    (10, 8),
+    (75, 50),
+    (96, 60),
+    (100, 70),
+    (120, 80),
+    (120, 100),
+    (144, 100),
+    (165, 110),
+    (165, 120),
 )
 
 DECAL_SIZE_PRESETS: tuple[SizePreset, ...] = (
@@ -48,8 +50,10 @@ MAIN_IMAGE_WARNING: str = (
 # Wayfair's main-image rule; the AI check only warns, it never blocks export.
 MIN_MAIN_IMAGE_DESIGN_COVERAGE_PERCENT: int = 75
 MAIN_IMAGE_CHECK_DELAY_SECONDS: float = 1.0
-# Entered decal proportions may differ from the design's by this factor before
-# a warning; covers rounding to whole inches and small AI box errors.
-SIZE_PROPORTION_TOLERANCE: float = 1.15
+# The AI's design box is rough, so a size is questioned only when the design is
+# clearly longer one way (by this factor) and the entered size is clearly longer
+# the other way. Near-square designs and sizes never raise a warning.
+CLEAR_DESIGN_ELONGATION: float = 1.3
+CLEAR_SIZE_ELONGATION: float = 1.1
 
 AUTOFILL_HELPER_TEXT: str = "Press Enter to autofill."

@@ -11,7 +11,14 @@ from app.settings import settings
 from app.version import get_app_version
 
 # Logging starts before the UI modules load, so their import failures are logged.
-setup_logging(get_app_version(), secrets=[settings.gemini_api_key])
+setup_logging(
+    get_app_version(),
+    secrets=[
+        settings.gemini_api_key,
+        settings.download_url_macos,
+        settings.download_url_windows,
+    ],
+)
 
 from app.flat_maker import WayfairFlatMaker  # noqa: E402
 

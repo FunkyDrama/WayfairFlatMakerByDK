@@ -15,7 +15,8 @@ The project is built with Flet, writes `.xlsx` files by filling the Wayfair temp
 - AI warns (never blocks) when the design covers less than 75% of the main image
 - Hidden diagnostic log with weekly cleanup and a one-step report export
 - Image previews inside each link field (broken links show a red icon; click to enlarge)
-- Warns when width and height look swapped, with a one-click swap and a check before export
+- Shows whether each size is horizontal, vertical, or square, and warns before export when the AI clearly sees the design running the other way (entered sizes are never changed automatically)
+- Wallpaper sizes are entered height first, the way the price sheet lists them, and written to the correct width and length columns
 - Remembers the last save folder across sessions
 - Price data is prefetched in the background at startup to avoid delays on first submission
 - Manage translations with Babel and Makefile helpers
@@ -164,12 +165,23 @@ git push origin main --follow-tags
 `make release` runs `scripts/bump_version.py`: it raises `project.version` and `tool.flet.build_number` together, commits `chore(release): vX.Y.Z`, and creates the `vX.Y.Z` tag that triggers the build and GitHub Release. The level follows Conventional Commits: `feat:` → minor, `type!:` or `BREAKING CHANGE` → major, anything else → patch. Use `make release-dry-run` to preview.
 
 The tag builds the Windows and macOS apps on GitHub Actions and uploads them to
-the private Dropbox folder `/WayfairFlatMaker builds/vX.Y.Z` (manual runs go to
-`manual-<run number>`). They are never stored as GitHub artifacts, because the
-builds contain the Gemini key and artifacts of a public repository can be
-downloaded by any signed-in GitHub user. The workflow needs these repository
-secrets: `GEMINI_API_KEY`, `DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET`,
-`DROPBOX_REFRESH_TOKEN` (the Dropbox app needs `files.content.write`).
+the private Dropbox folder `/Software` as `WayfairFlatMakerByDK_Windows.zip` and
+`WayfairFlatMakerByDK_macOS.zip`. The names carry no version, so each release
+overwrites the previous one and the shared links to the two files stay valid.
+Manual runs upload `..._test.zip` next to them and never touch the release
+archives. Builds are never stored as GitHub artifacts, because they contain the
+Gemini key and artifacts of a public repository can be downloaded by any
+signed-in GitHub user. The workflow needs these repository secrets:
+`GEMINI_API_KEY`, `DROPBOX_APP_KEY`, `DROPBOX_APP_SECRET`,
+`DROPBOX_REFRESH_TOKEN` (the Dropbox app needs `files.content.write`), and
+`DOWNLOAD_URL_MACOS` / `DOWNLOAD_URL_WINDOWS`.
+
+The two `DOWNLOAD_URL_*` values are Dropbox shared links to the archives. The
+workflow writes them into the bundled `.env`, and when a newer release exists
+the app offers a **Download** button with the link for the platform it runs on.
+They are secrets on purpose: the repository is public, and anyone with a link
+could download a build with the API key inside. Without them the button opens
+the GitHub release page instead.
 
 Local `make build-macos` / `make build-windows` refuse to run while `.env`
 contains Dropbox credentials, since `flet build` bundles `.env` into the app.

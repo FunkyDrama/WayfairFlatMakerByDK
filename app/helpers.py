@@ -10,9 +10,8 @@ from typing import Callable
 from urllib.parse import urlparse
 
 from app.constants import (
-    SizePreset,
+    CLEAR_SIZE_ELONGATION,
     DECAL_SIZE_PRESETS,
-    SIZE_PROPORTION_TOLERANCE,
     URL_PATTERN,
     WALLPAPER_SIZE_PRESETS,
 )
@@ -84,62 +83,44 @@ def reveal_file(path: Path) -> None:
         subprocess.Popen(["xdg-open", str(path.parent)])
 
 
-def size_presets(print_type_value: str | None) -> tuple[SizePreset, ...]:
-    """Return the standard (width, height) sizes for a print type."""
+class Orientation(Enum):
+    """Which side of a size or design is longer."""
 
-    if print_type_value == "wallpapers":
-        return WALLPAPER_SIZE_PRESETS
-    if print_type_value == "decals":
-        return DECAL_SIZE_PRESETS
-    return ()
+    HORIZONTAL = "horizontal"
+    VERTICAL = "vertical"
+    SQUARE = "square"
 
 
-class SizeIssue(Enum):
-    """Why an entered size looks wrong."""
+def size_orientation(width: int, height: int) -> Orientation:
+    """Return the orientation of an entered width x height size."""
 
-    SWAPPED = "swapped"
-    PROPORTIONS = "proportions"
-
-
-def proportion_mismatch(ratio: float, design_ratio: float) -> float:
-    """Return how many times two width/height ratios differ (1.0 = equal)."""
-
-    return max(ratio / design_ratio, design_ratio / ratio)
+    if width > height:
+        return Orientation.HORIZONTAL
+    if width < height:
+        return Orientation.VERTICAL
+    return Orientation.SQUARE
 
 
-def check_size(
-    width: int,
-    height: int,
-    presets: tuple[SizePreset, ...],
-    design_ratio: float | None,
-) -> SizeIssue | None:
-    """Return what looks wrong with a width x height size, if anything.
+def clear_orientation(ratio: float, threshold: float) -> Orientation | None:
+    """Return the orientation of a width/height ratio that is clearly not square."""
 
-    With the design's proportions (from the AI image check) the size must keep
-    them: if only the flipped size does, width and height were swapped;
-    otherwise the proportions are off. Without them, a size that matches a
-    standard preset only when flipped is the tell-tale sign of a swap.
-    """
-
-    if width <= 0 or height <= 0:
-        return None
-    if design_ratio:
-        ratio = width / height
-        if proportion_mismatch(ratio, design_ratio) <= SIZE_PROPORTION_TOLERANCE:
-            return None
-        if proportion_mismatch(1 / ratio, design_ratio) <= SIZE_PROPORTION_TOLERANCE:
-            return SizeIssue.SWAPPED
-        return SizeIssue.PROPORTIONS
-    if (
-        width != height
-        and (height, width) in presets
-        and (width, height) not in presets
-    ):
-        return SizeIssue.SWAPPED
+    if ratio >= threshold:
+        return Orientation.HORIZONTAL
+    if 0 < ratio <= 1 / threshold:
+        return Orientation.VERTICAL
     return None
 
 
-def matching_height(width: int, design_ratio: float) -> int:
-    """Return the whole-inch height that keeps the design's proportions."""
+def orientation_conflict(width: int, height: int, design: Orientation | None) -> bool:
+    """Return ``True`` when a size clearly runs the other way than the design.
 
-    return max(1, round(width / design_ratio))
+    Only an elongated design can be contradicted, and only by a size that is
+    itself clearly elongated: the AI check is too rough to judge anything finer.
+    """
+
+    if design not in (Orientation.HORIZONTAL, Orientation.VERTICAL):
+        return False
+    if width <= 0 or height <= 0:
+        return False
+    entered = clear_orientation(width / height, CLEAR_SIZE_ELONGATION)
+    return entered is not None and entered is not design

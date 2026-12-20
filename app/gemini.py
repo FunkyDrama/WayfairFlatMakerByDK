@@ -19,7 +19,9 @@ from google import genai
 from google.genai import errors, types
 import httpx
 
+from app.constants import CLEAR_DESIGN_ELONGATION
 from app.diagnostics import get_logger
+from app.helpers import Orientation, clear_orientation
 from app.settings import settings
 from data.models import AttributeOption, MarketingTexts
 from data.wayfair_rules import (
@@ -36,11 +38,13 @@ MAX_MODEL_IMAGE_SIDE_PX = 1024
 MAX_MODEL_IMAGE_BYTES = 500 * 1024
 MODEL_IMAGE_JPEG_QUALITY = 85
 REQUEST_TIMEOUT_MS = 30_000
+# 504 is left out on purpose: it means the model used up the whole request
+# timeout, so a retry doubles the wait; the fallback model answers sooner.
 RETRY_OPTIONS = types.HttpRetryOptions(
     attempts=2,
     initial_delay=1.0,
     max_delay=8.0,
-    http_status_codes=[408, 500, 502, 503, 504],
+    http_status_codes=[408, 500, 502, 503],
 )
 MAX_MARKETING_COPY_WORDS = 250
 MAX_FEATURE_BULLET_WORDS = 15
@@ -108,6 +112,9 @@ class MainImageAnalysis:
     design_coverage_percent: int | None = None
     # Width divided by height of the design itself, in real image proportions.
     design_aspect_ratio: float | None = None
+    # Set only when the design is clearly horizontal or vertical; see
+    # ``confident_design_orientation``.
+    design_orientation: Orientation | None = None
 
 
 class GeminiUserError(RuntimeError):
@@ -323,7 +330,11 @@ class GeminiClient:
             "wallpaper design as [ymin, xmin, ymax, xmax] normalized to 0-1000, "
             "including gaps between its parts and parts partly hidden behind "
             "furniture (estimate where hidden parts end). Furniture and the rest "
-            "of the room are not part of the design."
+            "of the room are not part of the design.\n"
+            "design_orientation: the shape of that design as it sits on the wall, "
+            "judged from its own outline and not from the shape of the photo: "
+            "'horizontal' if it is clearly wider than tall, 'vertical' if clearly "
+            "taller than wide, 'square' if the two sides are close."
         )
         response = self.generate_json(
             [
@@ -340,16 +351,23 @@ class GeminiClient:
         coverage, aspect_ratio = measure_design_box(
             response.get("design_box"), image_size(image_bytes)
         )
+        stated_orientation = response.get("design_orientation")
         analysis = MainImageAnalysis(
             attributes=attributes,
             design_coverage_percent=coverage,
             design_aspect_ratio=aspect_ratio,
+            design_orientation=confident_design_orientation(
+                aspect_ratio, stated_orientation
+            ),
         )
         logger.info(
-            "Main image analysed: box %s, coverage %s%%, aspect %s, attributes %s",
+            "Main image analysed: box %s, coverage %s%%, aspect %s, "
+            "stated orientation %s, trusted orientation %s, attributes %s",
             response.get("design_box"),
             analysis.design_coverage_percent,
             analysis.design_aspect_ratio,
+            stated_orientation,
+            analysis.design_orientation.value if analysis.design_orientation else None,
             analysis.attributes,
         )
         return analysis
@@ -570,6 +588,24 @@ def measure_design_box(
     return coverage, round(aspect_ratio, 3)
 
 
+def confident_design_orientation(
+    aspect_ratio: float | None, stated: Any
+) -> Orientation | None:
+    """Return the design's orientation only when two signals agree on it.
+
+    The measured box must be clearly elongated and the model's own answer must
+    name the same direction. Either one alone is wrong too often to question
+    the sizes an operator entered.
+    """
+
+    if aspect_ratio is None:
+        return None
+    measured = clear_orientation(aspect_ratio, CLEAR_DESIGN_ELONGATION)
+    if measured is None or stated != measured.value:
+        return None
+    return measured
+
+
 def main_image_analysis_schema(options: list[AttributeOption]) -> dict[str, Any]:
     """Build a JSON schema that limits every attribute to its allowed values."""
 
@@ -579,6 +615,10 @@ def main_image_analysis_schema(options: list[AttributeOption]) -> dict[str, Any]
             "items": {"type": "integer", "minimum": 0, "maximum": BOX_SCALE},
             "minItems": 4,
             "maxItems": 4,
+        },
+        "design_orientation": {
+            "type": "string",
+            "enum": [orientation.value for orientation in Orientation],
         },
     }
     for option in options:

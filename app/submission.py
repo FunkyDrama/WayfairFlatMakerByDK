@@ -16,7 +16,7 @@ from app.constants import (
 from app.diagnostics import get_logger
 from app.gemini import GeminiUserError
 from app.helpers import open_file, reveal_file
-from app.ui_ops import get_max_image_links
+from app.ui_ops import get_max_image_links, get_size_fields
 from data import DataShaperFactory
 from data.models import MarketingTexts
 from data.pricing import PriceSourceError
@@ -25,15 +25,6 @@ if TYPE_CHECKING:
     from app.flat_maker import WayfairFlatMaker
 
 logger = get_logger("export")
-
-
-def get_size_fields(row: ft.Row) -> tuple[ft.TextField, ft.TextField]:
-    """Return strongly typed controls for a size row."""
-
-    return (
-        cast(ft.TextField, row.controls[0]),
-        cast(ft.TextField, row.controls[1]),
-    )
 
 
 def validate_fields(maker: "WayfairFlatMaker") -> bool:

@@ -2,6 +2,7 @@
 
 import asyncio
 from collections.abc import Callable
+from dataclasses import replace
 import datetime
 import os
 from pathlib import Path
@@ -26,10 +27,9 @@ from app.helpers import (
     extract_hint_value,
     get_hint_sets,
     is_valid_url,
-    SizeIssue,
-    check_size,
-    matching_height,
-    size_presets,
+    Orientation,
+    orientation_conflict,
+    size_orientation,
 )
 from app.diagnostics import export_diagnostics, get_logger
 from app.gemini import (
@@ -42,6 +42,7 @@ from app.settings import settings
 from app.submission import clear_errors, submit_form, validate_fields
 from app.ui_ops import (
     get_size_fields,
+    is_height_first,
     add_image_link,
     add_size,
     apply_i18n,
@@ -59,7 +60,7 @@ from app.validation import (
     require_value,
     validation_summary_message,
 )
-from app.updates import ReleaseInfo, find_available_update
+from app.updates import ReleaseInfo, find_available_update, platform_download_url
 from app.version import get_app_version, get_page_title
 from data import DataShaperFactory
 from data.pricing import PriceProvider
@@ -173,9 +174,20 @@ class WayfairFlatMaker:
     def build_update_dialog(self, release: ReleaseInfo) -> ft.AlertDialog:
         """Build the dialog that announces a newer application version."""
 
-        async def open_instructions(e: ft.Event[ft.Button]) -> None:
+        # Builds are private, so the link comes from .env; without it the
+        # release page explains how to get the new version.
+        download_url = platform_download_url(
+            settings.download_url_macos, settings.download_url_windows
+        )
+
+        async def open_update(e: ft.Event[ft.Button]) -> None:
             self.page.pop_dialog()
-            await self.url_launcher.launch_url(release.page_url)
+            logger.info(
+                "Update %s: opening the %s",
+                release.version,
+                "download link" if download_url else "release page",
+            )
+            await self.url_launcher.launch_url(download_url or release.page_url)
 
         async def skip_version(e: ft.Event[ft.TextButton]) -> None:
             self.page.pop_dialog()
@@ -186,19 +198,32 @@ class WayfairFlatMaker:
 
         return ft.AlertDialog(
             title=ft.Text(self._("Update available")),
-            content=ft.Text(
-                self._(
-                    "Version %(new)s is available. You are using version %(current)s."
-                )
-                % {"new": release.version, "current": get_app_version()}
+            content=ft.Column(
+                [
+                    ft.Text(
+                        self._(
+                            "Version %(new)s is available. "
+                            "You are using version %(current)s."
+                        )
+                        % {"new": release.version, "current": get_app_version()}
+                    ),
+                    ft.Text(
+                        self._(
+                            "Download the archive, close the app, and replace "
+                            "the old version with the new one."
+                        ),
+                        visible=bool(download_url),
+                    ),
+                ],
+                tight=True,
             ),
             actions=[
                 ft.TextButton(self._("Skip this version"), on_click=skip_version),
                 ft.TextButton(self._("Later"), on_click=later),
                 ft.FilledButton(
-                    self._("How to update"),
-                    icon=ft.Icons.OPEN_IN_NEW,
-                    on_click=open_instructions,
+                    self._("Download") if download_url else self._("How to update"),
+                    icon=ft.Icons.DOWNLOAD if download_url else ft.Icons.OPEN_IN_NEW,
+                    on_click=open_update,
                 ),
             ],
             actions_alignment=ft.MainAxisAlignment.END,
@@ -287,18 +312,39 @@ class WayfairFlatMaker:
     ) -> MainImageAnalysis | None:
         """Run the AI analysis; failures only cost the AI suggestions."""
 
-        # Color is offered too; the shaper ignores it for color-variation decals.
-        options = DataShaperFactory.create_shaper(print_type).ai_attribute_options(
-            has_color_variations=False
-        )
         try:
-            return await asyncio.to_thread(
+            # Color is offered too; the shaper ignores it for color-variation decals.
+            options = DataShaperFactory.create_shaper(print_type).ai_attribute_options(
+                has_color_variations=False
+            )
+            analysis = await asyncio.to_thread(
                 self.gemini_client.analyze_main_image, image_url, print_type, options
             )
         except Exception:
             logger.warning("Main image analysis failed", exc_info=True)
             self.image_analyses.pop((image_url, print_type), None)
             return None
+        # Each print type needs its own attributes, but the photo is the same:
+        # keep the first verdict so it cannot change when the type is switched.
+        known = self.known_image_analysis(image_url)
+        if known is not None and known.design_coverage_percent is not None:
+            analysis = replace(
+                analysis,
+                design_coverage_percent=known.design_coverage_percent,
+                design_aspect_ratio=known.design_aspect_ratio,
+                design_orientation=known.design_orientation,
+            )
+        return analysis
+
+    def known_image_analysis(self, image_url: str) -> MainImageAnalysis | None:
+        """Return a finished analysis of this image, made for any print type."""
+
+        for (url, _), task in self.image_analyses.items():
+            if url == image_url and task.done() and not task.cancelled():
+                analysis = task.result()
+                if analysis is not None:
+                    return analysis
+        return None
 
     def main_image_coverage_warning(
         self, analysis: MainImageAnalysis | None
@@ -342,17 +388,21 @@ class WayfairFlatMaker:
             self.show_main_image_check(None, checking=False)
             return
 
-        self.show_main_image_check(None, checking=True)
+        # After a print-type switch only the attributes are requested again, and
+        # that can take a minute when the AI is busy; the photo's verdict is
+        # already known, so keep showing it instead of "checking".
+        known = self.known_image_analysis(image_url)
+        self.show_main_image_check(known, checking=known is None)
         analysis = await self.get_main_image_analysis(image_url, print_type)
         if generation == self._image_check_generation:
-            self.show_main_image_check(analysis, checking=False)
+            self.show_main_image_check(analysis or known, checking=False)
 
     def show_main_image_check(
         self, analysis: MainImageAnalysis | None, *, checking: bool
     ) -> None:
         """Render the main-image check status under the image links."""
 
-        # A new orientation may confirm or clear size warnings.
+        # A new design orientation may raise or clear size warnings.
         self.check_all_size_rows()
 
         warning = self.main_image_coverage_warning(analysis)
@@ -370,11 +420,11 @@ class WayfairFlatMaker:
         self.main_image_check.visible = bool(self.main_image_check.value)
         self.page.update()
 
-    def current_design_ratio(self) -> float | None:
-        """Return the analysed decal design's width/height ratio, if known.
+    def current_design_orientation(self) -> Orientation | None:
+        """Return the analysed decal design's orientation, if the AI is sure.
 
-        Wallpaper murals are cropped to the wall, so only decals have fixed
-        proportions that the entered size must keep.
+        Wallpaper murals are cropped to the wall, so only decals have a shape
+        that the entered size must follow.
         """
 
         if self.print_type_dd.value != "decals":
@@ -383,7 +433,7 @@ class WayfairFlatMaker:
         if task is None or not task.done() or task.cancelled():
             return None
         analysis = task.result()
-        return analysis.design_aspect_ratio if analysis else None
+        return analysis.design_orientation if analysis else None
 
     @staticmethod
     def size_row_values(row: ft.Row) -> tuple[int, int] | None:
@@ -391,65 +441,53 @@ class WayfairFlatMaker:
 
         width_field, height_field = get_size_fields(row)
         try:
-            return int(width_field.value or ""), int(height_field.value or "")
+            width, height = int(width_field.value or ""), int(height_field.value or "")
         except ValueError:
             return None
-
-    def size_row_issue(self, row: ft.Row) -> SizeIssue | None:
-        """Return what looks wrong with a size row, if anything."""
-
-        values = self.size_row_values(row)
-        if values is None:
-            return None
-        return check_size(
-            *values, size_presets(self.print_type_dd.value), self.current_design_ratio()
-        )
-
-    def corrected_size(self, row: ft.Row, issue: SizeIssue) -> tuple[int, int]:
-        """Return the size a problem row would get after fixing it."""
-
-        values = self.size_row_values(row)
-        assert values is not None
-        width, height = values
-        design_ratio = self.current_design_ratio()
-        if issue is SizeIssue.SWAPPED or design_ratio is None:
-            return height, width
-        return width, matching_height(width, design_ratio)
+        return (width, height) if width > 0 and height > 0 else None
 
     def check_size_row(self, row: ft.Row, *, update: bool = True) -> None:
-        """Show or clear the size warning and its one-click fix."""
+        """Show which way a size runs and flag a clash with the AI check.
 
-        width_field, height_field = get_size_fields(row)
-        issue = self.size_row_issue(row)
-        if issue is None:
+        This only informs: the entered numbers are never changed.
+        """
+
+        width_field, _height_field = get_size_fields(row)
+        values = self.size_row_values(row)
+        if values is None:
             width_field.helper = self._(AUTOFILL_HELPER_TEXT)
             width_field.helper_style = ft.TextStyle(size=11, color=ft.Colors.GREY_700)
-            height_field.suffix_icon = None
+            width_field.suffix_icon = None
         else:
+            orientation = size_orientation(*values)
+            design = self.current_design_orientation()
+            conflict = orientation_conflict(*values, design)
             # Short enough for one line, so both fields of the row stay level.
-            width_field.helper = (
-                self._("Width/height swapped?")
-                if issue is SizeIssue.SWAPPED
-                else self._("Proportions off?")
-            )
+            if conflict:
+                width_field.helper = (
+                    self._("AI: horizontal design")
+                    if design is Orientation.HORIZONTAL
+                    else self._("AI: vertical design")
+                )
+            else:
+                width_field.helper = {
+                    Orientation.HORIZONTAL: self._("Horizontal"),
+                    Orientation.VERTICAL: self._("Vertical"),
+                    Orientation.SQUARE: self._("Square"),
+                }[orientation]
+            color = ft.Colors.ORANGE_800 if conflict else ft.Colors.GREY_700
             width_field.helper_style = ft.TextStyle(
-                size=11, color=ft.Colors.ORANGE_800, weight=ft.FontWeight.W_500
+                size=11,
+                color=color,
+                weight=ft.FontWeight.W_500 if conflict else None,
             )
-            fixed_width, fixed_height = self.corrected_size(row, issue)
-            height_field.suffix_icon = ft.IconButton(
-                icon=(
-                    ft.Icons.SWAP_HORIZ
-                    if issue is SizeIssue.SWAPPED
-                    else ft.Icons.AUTO_FIX_HIGH
-                ),
-                icon_color=ft.Colors.ORANGE_800,
-                tooltip=(
-                    self._("Swap width and height")
-                    if issue is SizeIssue.SWAPPED
-                    else self._("Use %(size)s to keep the design's proportions")
-                    % {"size": f"{fixed_width}x{fixed_height}"}
-                ),
-                on_click=lambda e, current_row=row: self.fix_size_row(current_row),
+            width_field.suffix_icon = ft.Icon(
+                {
+                    Orientation.HORIZONTAL: ft.Icons.CROP_LANDSCAPE,
+                    Orientation.VERTICAL: ft.Icons.CROP_PORTRAIT,
+                    Orientation.SQUARE: ft.Icons.CROP_SQUARE,
+                }[orientation],
+                color=color,
             )
         if update:
             self.page.update()
@@ -460,55 +498,36 @@ class WayfairFlatMaker:
         for control in self.sizes_column.controls:
             self.check_size_row(cast(ft.Row, control), update=False)
 
-    def fix_size_row(self, row: ft.Row, *, update: bool = True) -> None:
-        """Swap the values, or set the height that keeps the proportions."""
+    def conflicting_size_rows(self) -> list[ft.Row]:
+        """Return the size rows that run the other way than the design."""
 
-        issue = self.size_row_issue(row)
-        if issue is None:
-            return
-        width_field, height_field = get_size_fields(row)
-        fixed_width, fixed_height = self.corrected_size(row, issue)
-        logger.info(
-            "Size %sx%s fixed to %sx%s (%s)",
-            width_field.value,
-            height_field.value,
-            fixed_width,
-            fixed_height,
-            issue.value,
-        )
-        width_field.value, height_field.value = str(fixed_width), str(fixed_height)
-        self.check_size_row(row, update=update)
-
-    def problem_size_rows(self) -> list[tuple[ft.Row, SizeIssue]]:
-        """Return the size rows that look wrong, with the reason."""
-
-        problems = []
+        design = self.current_design_orientation()
+        rows = []
         for control in self.sizes_column.controls:
             row = cast(ft.Row, control)
-            issue = self.size_row_issue(row)
-            if issue is not None:
-                problems.append((row, issue))
-        return problems
+            values = self.size_row_values(row)
+            if values is not None and orientation_conflict(*values, design):
+                rows.append(row)
+        return rows
 
-    async def confirm_problem_sizes(
-        self, problems: list[tuple[ft.Row, SizeIssue]]
-    ) -> str:
-        """Ask what to do with suspicious sizes: "fix", "keep" or "cancel"."""
+    async def confirm_size_conflicts(self, rows: list[ft.Row]) -> bool:
+        """Ask whether to export sizes the AI check questions, as entered."""
 
-        answer: asyncio.Future[str] = asyncio.get_running_loop().create_future()
+        design = self.current_design_orientation()
+        answer: asyncio.Future[bool] = asyncio.get_running_loop().create_future()
 
-        def choose(choice: str) -> None:
+        def choose(proceed: bool) -> None:
             if not answer.done():
-                answer.set_result(choice)
+                answer.set_result(proceed)
             self.page.pop_dialog()
 
-        changes = "\n".join(
-            "{}x{} → {}x{}".format(
-                *(self.size_row_values(row) or ("?", "?")),
-                *self.corrected_size(row, issue),
+        sizes = [
+            "{} {} × {} {}".format(
+                self._("Width"), values[0], self._("Height"), values[1]
             )
-            for row, issue in problems
-        )
+            for row in rows
+            if (values := self.size_row_values(row)) is not None
+        ]
         self.page.show_dialog(
             ft.AlertDialog(
                 modal=True,
@@ -517,35 +536,48 @@ class WayfairFlatMaker:
                     [
                         ft.Text(
                             self._(
-                                "These sizes do not match the design: width and "
-                                "height look swapped or the proportions differ. "
-                                "Width is the horizontal side. Suggested fixes:"
+                                "On the main image the AI sees a horizontal design "
+                                "(wider than tall), but these sizes are taller "
+                                "than wide:"
+                            )
+                            if design is Orientation.HORIZONTAL
+                            else self._(
+                                "On the main image the AI sees a vertical design "
+                                "(taller than wide), but these sizes are wider "
+                                "than tall:"
                             )
                         ),
-                        ft.Text(changes, weight=ft.FontWeight.W_500),
+                        ft.Text("\n".join(sizes), weight=ft.FontWeight.W_500),
+                        ft.Text(
+                            self._(
+                                "Width is the horizontal side. The AI can be wrong, "
+                                "so nothing is changed for you: the sizes go into "
+                                "the file exactly as entered."
+                            )
+                        ),
                     ],
                     tight=True,
                 ),
                 actions=[
                     ft.TextButton(
-                        self._("Cancel"), on_click=lambda e: choose("cancel")
-                    ),
-                    ft.TextButton(
-                        self._("Keep as entered"), on_click=lambda e: choose("keep")
+                        self._("Continue as entered"), on_click=lambda e: choose(True)
                     ),
                     ft.FilledButton(
-                        self._("Fix and continue"),
-                        icon=ft.Icons.AUTO_FIX_HIGH,
-                        on_click=lambda e: choose("fix"),
+                        self._("Go back"), on_click=lambda e: choose(False)
                     ),
                 ],
                 actions_alignment=ft.MainAxisAlignment.END,
-                on_dismiss=lambda e: choose("cancel"),
+                on_dismiss=lambda e: choose(False),
             )
         )
-        choice = await answer
-        logger.info("Problem sizes %s: user chose %s", changes.split("\n"), choice)
-        return choice
+        proceed = await answer
+        logger.info(
+            "Size check: AI sees a %s design, sizes %s run the other way; user chose %s",
+            design.value if design else None,
+            sizes,
+            "continue as entered" if proceed else "go back",
+        )
+        return proceed
 
     def on_image_link_change(self, e: ft.Event[ft.TextField]) -> None:
         """Refresh the link's preview, and the main-image checks for link #1."""
@@ -626,6 +658,7 @@ class WayfairFlatMaker:
             translate=self._,
             on_submit=self.on_size_field_commit,
             on_change=self.check_size_row,
+            height_first=is_height_first(self.print_type_dd.value),
         )
 
     @staticmethod
@@ -905,17 +938,11 @@ class WayfairFlatMaker:
         self.submit_button.disabled = True
         self.page.update()
 
-        problems = self.problem_size_rows()
-        if problems:
-            choice = await self.confirm_problem_sizes(problems)
-            if choice == "cancel":
-                self.submit_button.disabled = False
-                self.page.update()
-                return
-            if choice == "fix":
-                for row, _issue in problems:
-                    self.fix_size_row(row, update=False)
-                self.page.update()
+        conflicts = self.conflicting_size_rows()
+        if conflicts and not await self.confirm_size_conflicts(conflicts):
+            self.submit_button.disabled = False
+            self.page.update()
+            return
 
         last_folder = await self.prefs.get("last_folder")
         directory_path = await self.folder_picker.get_directory_path(

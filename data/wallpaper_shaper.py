@@ -135,13 +135,28 @@ class WallpaperDataShaper(BaseDataShaper):
         return PackageParameters(weight=11, height=44, width=5, depth=5)
 
     def make_part_numbers(self, sku: str, height: int, width: int) -> dict[str, str]:
-        """Map each wallpaper type to its manufacturer part number."""
+        """Map each wallpaper type to its manufacturer part number.
 
-        base_number = f"{sku} {width}x{height}"
+        Wallpaper part numbers read height x width ("50x75" is 50 high and
+        75 wide): that is how the published listings and the price sheet name
+        the sizes, so the order must not change.
+        """
+
+        base_number = f"{sku} {height}x{width}"
         return {
             material_name: f"{base_number} {attributes.part_number_suffix}"
             for material_name, attributes in self.print_type.items()
         }
+
+    @staticmethod
+    def format_size(width: int | float, height: int | float) -> str:
+        """Format the on-site size label with each side named.
+
+        A bare "50x75" reads as width x height to shoppers and to Wayfair,
+        the opposite of the wallpaper part-number order.
+        """
+
+        return f'{int(width)}" W x {int(height)}" H'
 
     @staticmethod
     def calculate_sq_ft(width_in_inches: float, height_in_inches: float) -> float:

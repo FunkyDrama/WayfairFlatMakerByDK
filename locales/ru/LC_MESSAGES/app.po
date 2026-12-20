@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-10-25 17:50+0200\n"
+"POT-Creation-Date: 2026-12-20 10:09+0200\n"
 "PO-Revision-Date: 2026-02-02 21:36+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ru\n"
@@ -19,11 +19,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app/builder.py:25 app/ui_ops.py:81
+#: app/builder.py:25 app/ui_ops.py:96
 msgid "Language"
 msgstr "Язык"
 
-#: app/builder.py:35 app/submission.py:64 app/ui_ops.py:72
+#: app/builder.py:35 app/submission.py:55 app/ui_ops.py:87
 msgid ""
 "Does the design have personalization\n"
 "(e.g., text from the client)?"
@@ -31,86 +31,96 @@ msgstr ""
 "Дизайн имеет персонализацию\n"
 "(например, текст от клиента)?"
 
-#: app/builder.py:52 app/submission.py:55 app/ui_ops.py:70
+#: app/builder.py:52 app/submission.py:46 app/ui_ops.py:85
 msgid "Does the design have color variations?"
 msgstr "Дизайн имеет вариации по цвету?"
 
-#: app/builder.py:80 app/flat_maker.py:780 app/messages.py:26 app/ui_ops.py:84
+#: app/builder.py:80 app/flat_maker.py:787 app/messages.py:26 app/ui_ops.py:99
 msgid "✨ Suggest title & keywords"
 msgstr "✨ Предложить название и ключевую фразу"
 
-#: app/builder.py:103 app/submission.py:366 app/ui_ops.py:86
+#: app/builder.py:103 app/submission.py:357 app/ui_ops.py:101
 msgid "Generate Spreadsheet"
 msgstr "Сформировать таблицу"
 
-#: app/builder.py:121 app/flat_maker.py:214 app/flat_maker.py:262
-#: app/ui_ops.py:87
+#: app/builder.py:121 app/flat_maker.py:238 app/flat_maker.py:286
+#: app/ui_ops.py:102
 msgid "Save report for the developer"
 msgstr "Сохранить отчёт для разработчика"
 
-#: app/builder.py:128 app/ui_ops.py:74
+#: app/builder.py:128 app/ui_ops.py:89
 msgid "Sizes"
 msgstr "Размеры"
 
-#: app/builder.py:130 app/ui_ops.py:75
+#: app/builder.py:130 app/ui_ops.py:90
 msgid "Print Type"
 msgstr "Тип печати"
 
-#: app/builder.py:133 app/ui_ops.py:76
+#: app/builder.py:133 app/ui_ops.py:91
 msgid "Decals"
 msgstr "Декали"
 
-#: app/builder.py:134 app/ui_ops.py:77
+#: app/builder.py:134 app/ui_ops.py:92
 msgid "Wallpapers"
 msgstr "Обои"
 
-#: app/builder.py:140 app/ui_ops.py:78
+#: app/builder.py:140 app/ui_ops.py:93
 msgid "Listing Title"
 msgstr "Название листинга"
 
-#: app/builder.py:148 app/ui_ops.py:80
+#: app/builder.py:148 app/ui_ops.py:95
 msgid "e.g.: VN007"
 msgstr "Например: VN007"
 
-#: app/builder.py:153 app/ui_ops.py:82
+#: app/builder.py:153 app/ui_ops.py:97
 msgid "Keywords"
 msgstr "Ключевая фраза"
 
-#: app/builder.py:155 app/ui_ops.py:64
+#: app/builder.py:155 app/ui_ops.py:79
 msgid "e.g. (in plural): Dog Wall Stickers"
 msgstr "Например (во множ. ч.): Dog Wall Stickers"
 
-#: app/flat_maker.py:188
+#: app/flat_maker.py:199
 msgid "Update available"
 msgstr "Доступно обновление"
 
-#: app/flat_maker.py:191
+#: app/flat_maker.py:204
 #, python-format
 msgid "Version %(new)s is available. You are using version %(current)s."
 msgstr "Доступна версия %(new)s. У вас установлена версия %(current)s."
 
-#: app/flat_maker.py:196
+#: app/flat_maker.py:211
+msgid ""
+"Download the archive, close the app, and replace the old version with the"
+" new one."
+msgstr "Скачайте архив, закройте программу и замените старую версию новой."
+
+#: app/flat_maker.py:220
 msgid "Skip this version"
 msgstr "Пропустить эту версию"
 
-#: app/flat_maker.py:197
+#: app/flat_maker.py:221
 msgid "Later"
 msgstr "Позже"
 
-#: app/flat_maker.py:199
+#: app/flat_maker.py:223
+msgid "Download"
+msgstr "Скачать"
+
+#: app/flat_maker.py:223
 msgid "How to update"
 msgstr "Как обновить"
 
-#: app/flat_maker.py:235
+#: app/flat_maker.py:259
 msgid "Could not save the report."
 msgstr "Не удалось сохранить отчёт."
 
-#: app/flat_maker.py:243
+#: app/flat_maker.py:267
 #, python-format
 msgid "Report saved: %(file)s"
 msgstr "Отчёт сохранён: %(file)s"
 
-#: app/flat_maker.py:313
+#: app/flat_maker.py:337
 #, python-format
 msgid ""
 "AI check: the design covers only about %(percent)s%% of the main image, "
@@ -121,78 +131,100 @@ msgstr ""
 "нужно не меньше %(required)s%%. Лучше взять фото крупнее. Продолжить "
 "можно и так."
 
-#: app/flat_maker.py:360
+#: app/flat_maker.py:384
 msgid "AI is checking the main image..."
 msgstr "ИИ проверяет главное фото..."
 
-#: app/flat_maker.py:366
+#: app/flat_maker.py:390
 msgid "AI check: the main image looks good."
 msgstr "Проверка ИИ: главное фото в порядке."
 
-#: app/flat_maker.py:431
-msgid "Width/height swapped?"
-msgstr "Размеры перепутаны?"
+#: app/flat_maker.py:442
+msgid "AI: horizontal design"
+msgstr "ИИ: горизонтальный дизайн"
 
-#: app/flat_maker.py:433
-msgid "Proportions off?"
-msgstr "Не те пропорции?"
+#: app/flat_maker.py:444
+msgid "AI: vertical design"
+msgstr "ИИ: вертикальный дизайн"
 
-#: app/flat_maker.py:447
-msgid "Swap width and height"
-msgstr "Поменять ширину и высоту местами"
+#: app/flat_maker.py:448
+msgid "Horizontal"
+msgstr "Горизонтальный"
 
 #: app/flat_maker.py:449
-#, python-format
-msgid "Use %(size)s to keep the design's proportions"
-msgstr "Подставить %(size)s, чтобы сохранить пропорции дизайна"
+msgid "Vertical"
+msgstr "Вертикальный"
 
-#: app/flat_maker.py:515
+#: app/flat_maker.py:450
+msgid "Square"
+msgstr "Квадратный"
+
+#: app/flat_maker.py:500 app/ui_ops.py:112
+msgid "Width"
+msgstr "Ширина"
+
+#: app/flat_maker.py:500 app/ui_ops.py:115
+msgid "Height"
+msgstr "Высота"
+
+#: app/flat_maker.py:508
 msgid "Check the sizes"
 msgstr "Проверьте размеры"
 
-#: app/flat_maker.py:520
+#: app/flat_maker.py:513
 msgid ""
-"These sizes do not match the design: width and height look swapped or the"
-" proportions differ. Width is the horizontal side. Suggested fixes:"
+"On the main image the AI sees a horizontal design (wider than tall), but "
+"these sizes are taller than wide:"
 msgstr ""
-"Эти размеры не совпадают с дизайном: похоже, ширина и высота перепутаны "
-"или не те пропорции. Ширина — горизонтальная сторона. Предлагаемые "
-"исправления:"
+"На главном фото ИИ видит горизонтальный дизайн (шире, чем выше), а у этих"
+" размеров высота больше ширины:"
 
-#: app/flat_maker.py:531
-msgid "Cancel"
-msgstr "Отмена"
+#: app/flat_maker.py:519
+msgid ""
+"On the main image the AI sees a vertical design (taller than wide), but "
+"these sizes are wider than tall:"
+msgstr ""
+"На главном фото ИИ видит вертикальный дизайн (выше, чем шире), а у этих "
+"размеров ширина больше высоты:"
 
-#: app/flat_maker.py:534
-msgid "Keep as entered"
-msgstr "Оставить как есть"
+#: app/flat_maker.py:527
+msgid ""
+"Width is the horizontal side. The AI can be wrong, so nothing is changed "
+"for you: the sizes go into the file exactly as entered."
+msgstr ""
+"Ширина — горизонтальная сторона. ИИ может ошибаться, поэтому программа "
+"ничего не меняет: размеры попадут в файл так, как введены."
 
 #: app/flat_maker.py:537
-msgid "Fix and continue"
-msgstr "Исправить и продолжить"
+msgid "Continue as entered"
+msgstr "Продолжить как есть"
 
-#: app/flat_maker.py:584
+#: app/flat_maker.py:540
+msgid "Go back"
+msgstr "Вернуться"
+
+#: app/flat_maker.py:590
 msgid "The image could not be loaded. Check the link."
 msgstr "Не удалось загрузить фото. Проверьте ссылку."
 
-#: app/flat_maker.py:734 app/messages.py:24
+#: app/flat_maker.py:741 app/messages.py:24
 #, python-format
 msgid "Enter a valid URL for %(field)s."
 msgstr "Введите корректный URL для %(field)s."
 
-#: app/flat_maker.py:735 app/ui_ops.py:108 app/ui_ops.py:203
+#: app/flat_maker.py:742 app/ui_ops.py:123 app/ui_ops.py:218
 msgid "Image Link"
 msgstr "Ссылка на изображение"
 
-#: app/flat_maker.py:745 app/messages.py:27 app/submission.py:282
+#: app/flat_maker.py:752 app/messages.py:27 app/submission.py:273
 msgid "Generating..."
 msgstr "Генерация..."
 
-#: app/flat_maker.py:759 app/messages.py:28
+#: app/flat_maker.py:766 app/messages.py:28
 msgid "Title and keywords generated"
 msgstr "Название и ключевая фраза сгенерированы"
 
-#: app/flat_maker.py:773 app/messages.py:50
+#: app/flat_maker.py:780 app/messages.py:50
 msgid ""
 "AI could not generate a title and keywords. Try again or fill them "
 "manually."
@@ -200,12 +232,12 @@ msgstr ""
 "AI не смог сгенерировать название и ключевую фразу. Попробуйте еще раз "
 "или заполните их вручную."
 
-#: app/flat_maker.py:809
+#: app/flat_maker.py:816
 #, python-format
 msgid "Please choose Yes or No for %(field)s."
 msgstr "Пожалуйста, выберите Да или Нет для %(field)s."
 
-#: app/flat_maker.py:922
+#: app/flat_maker.py:923
 msgid "Choose a folder to save the file"
 msgstr "Выберите папку для сохранения файла"
 
@@ -255,7 +287,7 @@ msgstr "Поле %(field)s обязательно для заполнения."
 msgid "Links are not allowed in %(field)s."
 msgstr "Ссылки не допускаются в поле %(field)s."
 
-#: app/messages.py:25 app/ui_ops.py:63
+#: app/messages.py:25 app/ui_ops.py:78
 msgid "e.g. (in plural): Dog Wallpapers"
 msgstr "Например (во множ. ч.): Dog Wallpapers"
 
@@ -299,7 +331,7 @@ msgstr "AI-генерация не удалась. Попробуйте позж
 msgid "AI generation failed. Standard template text was used."
 msgstr "AI-генерация не удалась. Использован стандартный шаблонный текст."
 
-#: app/messages.py:38 app/submission.py:174
+#: app/messages.py:38 app/submission.py:165
 msgid "AI text generation failed. Standard template text was used."
 msgstr "AI-генерация текста не удалась. Использован стандартный шаблонный текст."
 
@@ -341,53 +373,42 @@ msgstr ""
 "AI не смог создать название и ключевую фразу по этому изображению. "
 "Попробуйте еще раз или заполните их вручную."
 
-#: app/messages.py:51 app/submission.py:351
+#: app/messages.py:51 app/submission.py:342
 msgid "Could not load price data. Check your internet connection and try again."
 msgstr ""
 "Не удалось загрузить данные о ценах. Проверьте подключение к интернету и "
 "попробуйте снова."
 
-#: app/submission.py:95 app/ui_ops.py:156
+#: app/submission.py:86 app/ui_ops.py:171
 #, python-format
 msgid "Up to %(count)s image links are allowed for this print type."
 msgstr ""
 "Для этого типа печати можно добавить не более %(count)s ссылок на "
 "изображения."
 
-#: app/submission.py:116
+#: app/submission.py:107
 #, python-format
 msgid "Spreadsheet generated: %(file)s"
 msgstr "Таблица создана: %(file)s"
 
-#: app/submission.py:130
+#: app/submission.py:121
 msgid "Open file"
 msgstr "Открыть файл"
 
-#: app/submission.py:135
+#: app/submission.py:126
 msgid "Show in folder"
 msgstr "Показать в папке"
 
-#: app/submission.py:360
+#: app/submission.py:351
 #, python-format
 msgid "Error: %(err)s"
 msgstr "Ошибка: %(err)s"
 
-#: app/ui_ops.py:88 app/ui_ops.py:90
+#: app/ui_ops.py:103 app/ui_ops.py:105
 msgid "Yes"
 msgstr "Да"
 
-#: app/ui_ops.py:89 app/ui_ops.py:91
+#: app/ui_ops.py:104 app/ui_ops.py:106
 msgid "No"
 msgstr "Нет"
-
-#: app/ui_ops.py:97
-msgid "Width"
-msgstr "Ширина"
-
-#: app/ui_ops.py:100
-msgid "Height"
-msgstr "Высота"
-
-#~ msgid "Download"
-#~ msgstr "Скачать"
 
