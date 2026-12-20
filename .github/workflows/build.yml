@@ -9,8 +9,13 @@ on:
 env:
   # Builds go to a private Dropbox folder, never to GitHub artifacts: in a public
   # repository any signed-in GitHub user can download those, and builds contain
-  # the Gemini API key. Tag builds use the version as the folder name.
-  DROPBOX_BUILDS_FOLDER: /WayfairFlatMaker builds/${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || format('manual-{0}', github.run_number) }}
+  # the Gemini API key. The archive names carry no version: each release
+  # overwrites the previous one, so the download links bundled into the app
+  # (DOWNLOAD_URL_* in .env) always serve the latest release.
+  DROPBOX_BUILDS_FOLDER: /Software
+  # Manual runs get a suffix so a test build never replaces the archive that
+  # operators download.
+  BUILD_SUFFIX: ${{ !startsWith(github.ref, 'refs/tags/v') && '_test' || '' }}
 
 jobs:
   build-windows:
@@ -33,17 +38,26 @@ jobs:
       - name: Install dependencies
         run: poetry install --only main,build,windows-build --no-root
 
+      # The download links stay in secrets: the repository is public and the
+      # archives behind them contain the API key.
       - name: Create env file
         shell: bash
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DOWNLOAD_URL_MACOS: ${{ secrets.DOWNLOAD_URL_MACOS }}
+          DOWNLOAD_URL_WINDOWS: ${{ secrets.DOWNLOAD_URL_WINDOWS }}
         run: |
-          echo "GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}" > .env
+          printf '%s\n' \
+            "GEMINI_API_KEY=$GEMINI_API_KEY" \
+            "DOWNLOAD_URL_MACOS=$DOWNLOAD_URL_MACOS" \
+            "DOWNLOAD_URL_WINDOWS=$DOWNLOAD_URL_WINDOWS" > .env
 
       - name: Build Windows app
         run: poetry run flet pack main.py --add-data "assets:assets" --add-data "locales:locales" --add-data ".env:." --add-data "pyproject.toml:." --icon assets/icon_windows.png --name WayfairFlatMakerByDK --yes
 
       - name: Package Windows app
         shell: pwsh
-        run: Compress-Archive -Path dist/* -DestinationPath WayfairFlatMakerByDK-windows.zip
+        run: Compress-Archive -Path dist/* -DestinationPath "WayfairFlatMakerByDK_Windows${env:BUILD_SUFFIX}.zip"
 
       # PowerShell, not Git Bash: Git Bash rewrites "/Folder" arguments into
       # Windows paths such as "C:/Program Files/Git/Folder".
@@ -53,7 +67,7 @@ jobs:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
           DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
           DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
-        run: python scripts/upload_to_dropbox.py WayfairFlatMakerByDK-windows.zip --folder "$env:DROPBOX_BUILDS_FOLDER"
+        run: python scripts/upload_to_dropbox.py "WayfairFlatMakerByDK_Windows${env:BUILD_SUFFIX}.zip" --folder "$env:DROPBOX_BUILDS_FOLDER"
 
   build-macos:
     runs-on: macos-latest
@@ -85,10 +99,19 @@ jobs:
       - name: Install dependencies
         run: poetry install --only main,build --no-root
 
+      # The download links stay in secrets: the repository is public and the
+      # archives behind them contain the API key.
       - name: Create env file
         shell: bash
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          DOWNLOAD_URL_MACOS: ${{ secrets.DOWNLOAD_URL_MACOS }}
+          DOWNLOAD_URL_WINDOWS: ${{ secrets.DOWNLOAD_URL_WINDOWS }}
         run: |
-          echo "GEMINI_API_KEY=${{ secrets.GEMINI_API_KEY }}" > .env
+          printf '%s\n' \
+            "GEMINI_API_KEY=$GEMINI_API_KEY" \
+            "DOWNLOAD_URL_MACOS=$DOWNLOAD_URL_MACOS" \
+            "DOWNLOAD_URL_WINDOWS=$DOWNLOAD_URL_WINDOWS" > .env
 
       - name: Build macOS app
         run: poetry run flet build --verbose --yes --no-rich-output --skip-flutter-doctor macos
@@ -96,14 +119,14 @@ jobs:
       # ditto keeps the .app bundle intact: hidden folders such as Pillow's
       # .dylibs, symlinks, and executable permissions.
       - name: Package macOS app
-        run: ditto -c -k --keepParent build/macos/*.app WayfairFlatMakerByDK-macos.zip
+        run: ditto -c -k --keepParent build/macos/*.app "WayfairFlatMakerByDK_macOS${BUILD_SUFFIX}.zip"
 
       - name: Upload macOS app to Dropbox
         env:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
           DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
           DROPBOX_REFRESH_TOKEN: ${{ secrets.DROPBOX_REFRESH_TOKEN }}
-        run: python scripts/upload_to_dropbox.py WayfairFlatMakerByDK-macos.zip --folder "$DROPBOX_BUILDS_FOLDER"
+        run: python scripts/upload_to_dropbox.py "WayfairFlatMakerByDK_macOS${BUILD_SUFFIX}.zip" --folder "$DROPBOX_BUILDS_FOLDER"
 
   release:
     if: startsWith(github.ref, 'refs/tags/v')
@@ -130,7 +153,7 @@ jobs:
           body: |
             ## How to update
 
-            1. Ask the administrator for the new version of the app.
+            1. Press **Download** in the app's "Update available" window. If your version has no such button, ask the administrator for the download link.
             2. Close Wayfair Flat Maker.
             3. Replace the old app with the new one and start it again.
           generate_release_notes: true

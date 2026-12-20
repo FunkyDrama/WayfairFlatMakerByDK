@@ -1,7 +1,10 @@
 """Upload build archives to a private Dropbox folder from the release workflow.
 
 Usage:
-    python scripts/upload_to_dropbox.py FILE [FILE ...] --folder "/Builds/v7.1.0"
+    python scripts/upload_to_dropbox.py FILE [FILE ...] --folder "/Software"
+
+Each file keeps its name and replaces the one already in the folder, so a
+shared link to it keeps pointing at the newest upload.
 
 Credentials come from the environment (GitHub Secrets in CI):
 DROPBOX_APP_KEY, DROPBOX_APP_SECRET and DROPBOX_REFRESH_TOKEN. The Dropbox app
