@@ -10,13 +10,15 @@ The project is built with Flet, writes `.xlsx` files by filling the Wayfair temp
 - Support different product shaping flows for decals and wallpapers
 - Use the bundled Excel template from `assets/template.xlsx`
 - Switch the app language in the UI
+- One-click updates: the app downloads a new release, verifies its checksum, replaces itself, and restarts
 - AI-assisted title and keyword generation via Google Gemini (optional)
 - AI fills design-dependent attributes (subject, rooms, occasion, pattern, colors…) from the main image, using only the template's allowed values
 - AI warns (never blocks) when the design covers less than 75% of the main image
 - Hidden diagnostic log with weekly cleanup and a one-step report export
 - Image previews inside each link field (broken links show a red icon; click to enlarge)
 - Shows whether each size is horizontal, vertical, or square, and warns before export when the AI clearly sees the design running the other way (entered sizes are never changed automatically)
-- Wallpaper sizes are entered height first, the way the price sheet lists them, and written to the correct width and length columns
+- Sizes are entered height first, the way the business writes them, and written to the correct width and height (or length) columns
+- AI texts never state measurements: Wayfair flags listings whose text names a width other than the listing's own width
 - Remembers the last save folder across sessions
 - Price data is prefetched in the background at startup to avoid delays on first submission
 - Manage translations with Babel and Makefile helpers
@@ -92,6 +94,9 @@ Settings are loaded from the `.env` file via `app/settings.py` using `pydantic-s
 │   ├── constants.py       # UI and preset constants
 │   ├── gemini.py          # Google Gemini AI client
 │   ├── settings.py        # Environment-driven app settings
+│   ├── updates.py         # Finds newer releases on GitHub
+│   ├── self_update.py     # Downloads, verifies, and installs a new build
+│   ├── update_ui.py       # "Update available" dialog and progress
 │   └── messages.py        # Translation anchor strings for Babel
 ├── data/
 │   ├── data_shaper.py     # Compatibility exports for shapers
@@ -177,11 +182,37 @@ signed-in GitHub user. The workflow needs these repository secrets:
 `DOWNLOAD_URL_MACOS` / `DOWNLOAD_URL_WINDOWS`.
 
 The two `DOWNLOAD_URL_*` values are Dropbox shared links to the archives. The
-workflow writes them into the bundled `.env`, and when a newer release exists
-the app offers a **Download** button with the link for the platform it runs on.
-They are secrets on purpose: the repository is public, and anyone with a link
-could download a build with the API key inside. Without them the button opens
-the GitHub release page instead.
+workflow writes them into the bundled `.env`. They are secrets on purpose: the
+repository is public, and anyone with a link could download a build with the
+API key inside.
+
+#### How the app updates itself
+
+When a newer release exists, the app shows an **Update** button. Pressing it:
+
+1. downloads the archive for the running platform from its `DOWNLOAD_URL_*` link;
+2. compares the archive's SHA-256 with `SHA256SUMS.txt`, which the workflow
+   attaches to the GitHub release (the archives are private, their checksums
+   are public), and installs nothing if they differ;
+3. swaps the new build in for the installed one, restarts, and removes the
+   downloaded archive and the previous version.
+
+The app falls back to a **Download** button with an explanation when it cannot
+replace itself: on macOS while it still runs from the folder it was downloaded
+to (move it to Applications), or anywhere it has no write permission. Running
+from source, or a release without `SHA256SUMS.txt`, also gets the manual
+button.
+
+Before uploading, each build job runs `scripts/check_self_update.py`, which
+installs the fresh build in a temporary folder, starts it, and updates it with
+its own archive. A build whose updater is broken fails the job and is not
+published.
+
+The builds are not code-signed (macOS: ad-hoc signature only). Self-updates do
+not trigger Gatekeeper or SmartScreen, because the app downloads them itself,
+but the first manual install still shows the system's "unknown developer"
+warning. Removing that needs an Apple Developer ID certificate with
+notarization and a Windows code-signing certificate.
 
 Local `make build-macos` / `make build-windows` refuse to run while `.env`
 contains Dropbox credentials, since `flet build` bundles `.env` into the app.

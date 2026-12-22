@@ -62,12 +62,11 @@ def build_size_row(
     translate: Translator,
     on_submit: SizeSubmitHandler,
     on_change: SizeChangeHandler,
-    height_first: bool = False,
 ) -> ft.Row:
-    """Build a row with width and height fields.
+    """Build a row with height and width fields.
 
-    ``row.data`` always holds ``(width_field, height_field)``; only the order
-    on screen changes with ``height_first``.
+    Height comes first on screen, the way the business writes sizes, while
+    ``row.data`` holds ``(width_field, height_field)`` for the code.
     """
 
     width_hints, height_hints = hint_sets
@@ -91,9 +90,7 @@ def build_size_row(
         helper_style=ft.TextStyle(size=11, color=ft.Colors.GREY_700),
     )
     row = ft.Row(
-        controls=(
-            [height_field, width_field] if height_first else [width_field, height_field]
-        ),
+        controls=[height_field, width_field],
         alignment=ft.MainAxisAlignment.CENTER,
         data=(width_field, height_field),
     )

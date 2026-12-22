@@ -42,7 +42,6 @@ from app.settings import settings
 from app.submission import clear_errors, submit_form, validate_fields
 from app.ui_ops import (
     get_size_fields,
-    is_height_first,
     add_image_link,
     add_size,
     apply_i18n,
@@ -60,7 +59,9 @@ from app.validation import (
     require_value,
     validation_summary_message,
 )
-from app.updates import ReleaseInfo, find_available_update, platform_download_url
+from app.self_update import clean_up_previous_build
+from app.update_ui import announce_finished_update, build_update_dialog
+from app.updates import ReleaseInfo, find_available_update
 from app.version import get_app_version, get_page_title
 from data import DataShaperFactory
 from data.pricing import PriceProvider
@@ -158,6 +159,11 @@ class WayfairFlatMaker:
         """Offer a newer GitHub release unless the user skipped that version."""
 
         try:
+            clean_up_previous_build()
+            await announce_finished_update(self)
+        except Exception:
+            logger.warning("Post-update housekeeping failed", exc_info=True)
+        try:
             release = await asyncio.to_thread(find_available_update, get_app_version())
             if release is None:
                 logger.info("No newer release found")
@@ -174,60 +180,7 @@ class WayfairFlatMaker:
     def build_update_dialog(self, release: ReleaseInfo) -> ft.AlertDialog:
         """Build the dialog that announces a newer application version."""
 
-        # Builds are private, so the link comes from .env; without it the
-        # release page explains how to get the new version.
-        download_url = platform_download_url(
-            settings.download_url_macos, settings.download_url_windows
-        )
-
-        async def open_update(e: ft.Event[ft.Button]) -> None:
-            self.page.pop_dialog()
-            logger.info(
-                "Update %s: opening the %s",
-                release.version,
-                "download link" if download_url else "release page",
-            )
-            await self.url_launcher.launch_url(download_url or release.page_url)
-
-        async def skip_version(e: ft.Event[ft.TextButton]) -> None:
-            self.page.pop_dialog()
-            await self.prefs.set("skipped_update_version", release.version)
-
-        def later(e: ft.Event[ft.TextButton]) -> None:
-            self.page.pop_dialog()
-
-        return ft.AlertDialog(
-            title=ft.Text(self._("Update available")),
-            content=ft.Column(
-                [
-                    ft.Text(
-                        self._(
-                            "Version %(new)s is available. "
-                            "You are using version %(current)s."
-                        )
-                        % {"new": release.version, "current": get_app_version()}
-                    ),
-                    ft.Text(
-                        self._(
-                            "Download the archive, close the app, and replace "
-                            "the old version with the new one."
-                        ),
-                        visible=bool(download_url),
-                    ),
-                ],
-                tight=True,
-            ),
-            actions=[
-                ft.TextButton(self._("Skip this version"), on_click=skip_version),
-                ft.TextButton(self._("Later"), on_click=later),
-                ft.FilledButton(
-                    self._("Download") if download_url else self._("How to update"),
-                    icon=ft.Icons.DOWNLOAD if download_url else ft.Icons.OPEN_IN_NEW,
-                    on_click=open_update,
-                ),
-            ],
-            actions_alignment=ft.MainAxisAlignment.END,
-        )
+        return build_update_dialog(self, release)
 
     async def save_diagnostics(self) -> None:
         """Ask where to save the diagnostics zip, then write it."""
@@ -658,7 +611,6 @@ class WayfairFlatMaker:
             translate=self._,
             on_submit=self.on_size_field_commit,
             on_change=self.check_size_row,
-            height_first=is_height_first(self.print_type_dd.value),
         )
 
     @staticmethod

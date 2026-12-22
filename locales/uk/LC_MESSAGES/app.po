@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: PROJECT VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-20 10:09+0200\n"
+"POT-Creation-Date: 2026-12-22 21:53+0200\n"
 "PO-Revision-Date: 2026-02-03 12:00+0200\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: uk\n"
@@ -19,11 +19,11 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Generated-By: Babel 2.18.0\n"
 
-#: app/builder.py:25 app/ui_ops.py:96
+#: app/builder.py:25 app/ui_ops.py:82
 msgid "Language"
 msgstr "Мова"
 
-#: app/builder.py:35 app/submission.py:55 app/ui_ops.py:87
+#: app/builder.py:35 app/submission.py:55 app/ui_ops.py:73
 msgid ""
 "Does the design have personalization\n"
 "(e.g., text from the client)?"
@@ -31,96 +31,65 @@ msgstr ""
 "Дизайн має персоналізацію\n"
 "(наприклад, текст від клієнта)?"
 
-#: app/builder.py:52 app/submission.py:46 app/ui_ops.py:85
+#: app/builder.py:52 app/submission.py:46 app/ui_ops.py:71
 msgid "Does the design have color variations?"
 msgstr "Дизайн має варіації за кольором?"
 
-#: app/builder.py:80 app/flat_maker.py:787 app/messages.py:26 app/ui_ops.py:99
+#: app/builder.py:80 app/flat_maker.py:765 app/messages.py:26 app/ui_ops.py:85
 msgid "✨ Suggest title & keywords"
 msgstr "✨ Запропонувати назву та ключову фразу"
 
-#: app/builder.py:103 app/submission.py:357 app/ui_ops.py:101
+#: app/builder.py:103 app/submission.py:357 app/ui_ops.py:87
 msgid "Generate Spreadsheet"
 msgstr "Сформувати таблицю"
 
-#: app/builder.py:121 app/flat_maker.py:238 app/flat_maker.py:286
-#: app/ui_ops.py:102
+#: app/builder.py:121 app/flat_maker.py:192 app/flat_maker.py:240
+#: app/ui_ops.py:88
 msgid "Save report for the developer"
 msgstr "Зберегти звіт для розробника"
 
-#: app/builder.py:128 app/ui_ops.py:89
+#: app/builder.py:128 app/ui_ops.py:75
 msgid "Sizes"
 msgstr "Розміри"
 
-#: app/builder.py:130 app/ui_ops.py:90
+#: app/builder.py:130 app/ui_ops.py:76
 msgid "Print Type"
 msgstr "Тип друку"
 
-#: app/builder.py:133 app/ui_ops.py:91
+#: app/builder.py:133 app/ui_ops.py:77
 msgid "Decals"
 msgstr "Декалі"
 
-#: app/builder.py:134 app/ui_ops.py:92
+#: app/builder.py:134 app/ui_ops.py:78
 msgid "Wallpapers"
 msgstr "Шпалери"
 
-#: app/builder.py:140 app/ui_ops.py:93
+#: app/builder.py:140 app/ui_ops.py:79
 msgid "Listing Title"
 msgstr "Назва лістингу"
 
-#: app/builder.py:148 app/ui_ops.py:95
+#: app/builder.py:148 app/ui_ops.py:81
 msgid "e.g.: VN007"
 msgstr "Наприклад: VN007"
 
-#: app/builder.py:153 app/ui_ops.py:97
+#: app/builder.py:153 app/ui_ops.py:83
 msgid "Keywords"
 msgstr "Ключова фраза"
 
-#: app/builder.py:155 app/ui_ops.py:79
+#: app/builder.py:155 app/ui_ops.py:65
 msgid "e.g. (in plural): Dog Wall Stickers"
 msgstr "Наприклад (у множині): Dog Wall Stickers"
 
-#: app/flat_maker.py:199
-msgid "Update available"
-msgstr "Доступне оновлення"
-
-#: app/flat_maker.py:204
-#, python-format
-msgid "Version %(new)s is available. You are using version %(current)s."
-msgstr "Доступна версія %(new)s. У вас встановлена версія %(current)s."
-
-#: app/flat_maker.py:211
-msgid ""
-"Download the archive, close the app, and replace the old version with the"
-" new one."
-msgstr "Завантажте архів, закрийте програму та замініть стару версію новою."
-
-#: app/flat_maker.py:220
-msgid "Skip this version"
-msgstr "Пропустити цю версію"
-
-#: app/flat_maker.py:221
-msgid "Later"
-msgstr "Пізніше"
-
-#: app/flat_maker.py:223
-msgid "Download"
-msgstr "Завантажити"
-
-#: app/flat_maker.py:223
-msgid "How to update"
-msgstr "Як оновити"
-
-#: app/flat_maker.py:259
+#: app/flat_maker.py:213
 msgid "Could not save the report."
 msgstr "Не вдалося зберегти звіт."
 
-#: app/flat_maker.py:267
+#: app/flat_maker.py:221
 #, python-format
 msgid "Report saved: %(file)s"
 msgstr "Звіт збережено: %(file)s"
 
-#: app/flat_maker.py:337
+#: app/flat_maker.py:312
 #, python-format
 msgid ""
 "AI check: the design covers only about %(percent)s%% of the main image, "
@@ -131,47 +100,47 @@ msgstr ""
 "потрібно не менше %(required)s%%. Краще взяти фото більшим планом. "
 "Продовжити можна й так."
 
-#: app/flat_maker.py:384
+#: app/flat_maker.py:363
 msgid "AI is checking the main image..."
 msgstr "ШІ перевіряє головне фото..."
 
-#: app/flat_maker.py:390
+#: app/flat_maker.py:369
 msgid "AI check: the main image looks good."
 msgstr "Перевірка ШІ: головне фото в порядку."
 
-#: app/flat_maker.py:442
+#: app/flat_maker.py:421
 msgid "AI: horizontal design"
 msgstr "ШІ: горизонтальний дизайн"
 
-#: app/flat_maker.py:444
+#: app/flat_maker.py:423
 msgid "AI: vertical design"
 msgstr "ШІ: вертикальний дизайн"
 
-#: app/flat_maker.py:448
+#: app/flat_maker.py:427
 msgid "Horizontal"
 msgstr "Горизонтальний"
 
-#: app/flat_maker.py:449
+#: app/flat_maker.py:428
 msgid "Vertical"
 msgstr "Вертикальний"
 
-#: app/flat_maker.py:450
+#: app/flat_maker.py:429
 msgid "Square"
 msgstr "Квадратний"
 
-#: app/flat_maker.py:500 app/ui_ops.py:112
+#: app/flat_maker.py:479 app/ui_ops.py:98
 msgid "Width"
 msgstr "Ширина"
 
-#: app/flat_maker.py:500 app/ui_ops.py:115
+#: app/flat_maker.py:479 app/ui_ops.py:101
 msgid "Height"
 msgstr "Висота"
 
-#: app/flat_maker.py:508
+#: app/flat_maker.py:487
 msgid "Check the sizes"
 msgstr "Перевірте розміри"
 
-#: app/flat_maker.py:513
+#: app/flat_maker.py:492
 msgid ""
 "On the main image the AI sees a horizontal design (wider than tall), but "
 "these sizes are taller than wide:"
@@ -179,7 +148,7 @@ msgstr ""
 "На головному фото ШІ бачить горизонтальний дизайн (ширший, ніж вищий), а "
 "в цих розмірів висота більша за ширину:"
 
-#: app/flat_maker.py:519
+#: app/flat_maker.py:498
 msgid ""
 "On the main image the AI sees a vertical design (taller than wide), but "
 "these sizes are wider than tall:"
@@ -187,7 +156,7 @@ msgstr ""
 "На головному фото ШІ бачить вертикальний дизайн (вищий, ніж ширший), а в "
 "цих розмірів ширина більша за висоту:"
 
-#: app/flat_maker.py:527
+#: app/flat_maker.py:506
 msgid ""
 "Width is the horizontal side. The AI can be wrong, so nothing is changed "
 "for you: the sizes go into the file exactly as entered."
@@ -195,36 +164,36 @@ msgstr ""
 "Ширина — горизонтальна сторона. ШІ може помилятися, тому програма нічого "
 "не змінює: розміри потраплять у файл так, як введені."
 
-#: app/flat_maker.py:537
+#: app/flat_maker.py:516
 msgid "Continue as entered"
 msgstr "Продовжити як є"
 
-#: app/flat_maker.py:540
+#: app/flat_maker.py:519
 msgid "Go back"
 msgstr "Повернутися"
 
-#: app/flat_maker.py:590
+#: app/flat_maker.py:569
 msgid "The image could not be loaded. Check the link."
 msgstr "Не вдалося завантажити фото. Перевірте посилання."
 
-#: app/flat_maker.py:741 app/messages.py:24
+#: app/flat_maker.py:719 app/messages.py:24
 #, python-format
 msgid "Enter a valid URL for %(field)s."
 msgstr "Введіть коректний URL для %(field)s."
 
-#: app/flat_maker.py:742 app/ui_ops.py:123 app/ui_ops.py:218
+#: app/flat_maker.py:720 app/ui_ops.py:109 app/ui_ops.py:204
 msgid "Image Link"
 msgstr "Посилання на зображення"
 
-#: app/flat_maker.py:752 app/messages.py:27 app/submission.py:273
+#: app/flat_maker.py:730 app/messages.py:27 app/submission.py:273
 msgid "Generating..."
 msgstr "Генерація..."
 
-#: app/flat_maker.py:766 app/messages.py:28
+#: app/flat_maker.py:744 app/messages.py:28
 msgid "Title and keywords generated"
 msgstr "Назву та ключову фразу згенеровано"
 
-#: app/flat_maker.py:780 app/messages.py:50
+#: app/flat_maker.py:758 app/messages.py:50
 msgid ""
 "AI could not generate a title and keywords. Try again or fill them "
 "manually."
@@ -232,12 +201,12 @@ msgstr ""
 "AI не зміг згенерувати назву та ключову фразу. Спробуйте ще раз або "
 "заповніть їх вручну."
 
-#: app/flat_maker.py:816
+#: app/flat_maker.py:794
 #, python-format
 msgid "Please choose Yes or No for %(field)s."
 msgstr "Будь ласка, виберіть Так або Ні для %(field)s."
 
-#: app/flat_maker.py:923
+#: app/flat_maker.py:901
 msgid "Choose a folder to save the file"
 msgstr "Оберіть папку для збереження файлу"
 
@@ -287,7 +256,7 @@ msgstr "Поле %(field)s є обов'язковим."
 msgid "Links are not allowed in %(field)s."
 msgstr "Посилання не дозволені в полі %(field)s."
 
-#: app/messages.py:25 app/ui_ops.py:78
+#: app/messages.py:25 app/ui_ops.py:64
 msgid "e.g. (in plural): Dog Wallpapers"
 msgstr "Наприклад (у множині): Dog Wallpapers"
 
@@ -381,7 +350,7 @@ msgstr ""
 "Не вдалося завантажити дані про ціни. Перевірте підключення до інтернету "
 "та спробуйте ще раз."
 
-#: app/submission.py:86 app/ui_ops.py:171
+#: app/submission.py:86 app/ui_ops.py:157
 #, python-format
 msgid "Up to %(count)s image links are allowed for this print type."
 msgstr ""
@@ -406,11 +375,143 @@ msgstr "Показати в папці"
 msgid "Error: %(err)s"
 msgstr "Помилка: %(err)s"
 
-#: app/ui_ops.py:103 app/ui_ops.py:105
+#: app/ui_ops.py:89 app/ui_ops.py:91
 msgid "Yes"
 msgstr "Так"
 
-#: app/ui_ops.py:104 app/ui_ops.py:106
+#: app/ui_ops.py:90 app/ui_ops.py:92
 msgid "No"
 msgstr "Ні"
+
+#: app/update_ui.py:48
+msgid ""
+"The app cannot update itself from here: macOS is running it from a "
+"temporary copy. Move the app to the Applications folder, open it from "
+"there, and the Update button will appear. For now you can download the "
+"new version manually."
+msgstr ""
+"Звідси програма не може оновитися сама: macOS запускає її з тимчасової "
+"копії. Перенесіть програму до папки «Програми», відкрийте її звідти — і "
+"з'явиться кнопка «Оновити». Поки що нову версію можна завантажити вручну."
+
+#: app/update_ui.py:55
+msgid ""
+"The app cannot update itself here: it has no permission to change the "
+"folder it is in. Move it to the Applications folder, or download the new "
+"version manually."
+msgstr ""
+"Тут програма не може оновитися сама: вона не має прав змінювати папку, в "
+"якій лежить. Перенесіть її до папки «Програми» або завантажте нову версію"
+" вручну."
+
+#: app/update_ui.py:60
+msgid ""
+"The app cannot update itself here: it has no permission to change the "
+"folder it is in. Move it to a folder of your own, such as Desktop or "
+"Documents, or download the new version manually."
+msgstr ""
+"Тут програма не може оновитися сама: вона не має прав змінювати папку, в "
+"якій лежить. Перенесіть її до власної папки, наприклад на Робочий стіл "
+"або в Документи, або завантажте нову версію вручну."
+
+#: app/update_ui.py:71
+msgid ""
+"Could not download the update. Check the internet connection and try "
+"again."
+msgstr ""
+"Не вдалося завантажити оновлення. Перевірте підключення до інтернету та "
+"спробуйте ще раз."
+
+#: app/update_ui.py:76
+msgid ""
+"The downloaded update did not pass the integrity check, so it was not "
+"installed. Try again later."
+msgstr ""
+"Завантажене оновлення не пройшло перевірку цілісності, тому його не "
+"встановлено. Спробуйте пізніше."
+
+#: app/update_ui.py:79
+msgid "Could not install the update."
+msgstr "Не вдалося встановити оновлення."
+
+#: app/update_ui.py:126
+msgid "The app will download the update, install it, and restart by itself."
+msgstr "Програма сама завантажить оновлення, встановить його та перезапуститься."
+
+#: app/update_ui.py:129
+msgid "Update"
+msgstr "Оновити"
+
+#: app/update_ui.py:133
+msgid ""
+"Download the archive, close the app, and replace the old version with the"
+" new one."
+msgstr "Завантажте архів, закрийте програму та замініть стару версію новою."
+
+#: app/update_ui.py:137
+msgid "Download"
+msgstr "Завантажити"
+
+#: app/update_ui.py:142
+msgid "How to update"
+msgstr "Як оновити"
+
+#: app/update_ui.py:145
+msgid "Update available"
+msgstr "Доступне оновлення"
+
+#: app/update_ui.py:150
+#, python-format
+msgid "Version %(new)s is available. You are using version %(current)s."
+msgstr "Доступна версія %(new)s. У вас встановлена версія %(current)s."
+
+#: app/update_ui.py:165
+msgid "Skip this version"
+msgstr "Пропустити цю версію"
+
+#: app/update_ui.py:166
+msgid "Later"
+msgstr "Пізніше"
+
+#: app/update_ui.py:181
+msgid "Downloading the update..."
+msgstr "Завантаження оновлення..."
+
+#: app/update_ui.py:183
+msgid "Updating the app"
+msgstr "Оновлення програми"
+
+#: app/update_ui.py:210
+#, python-format
+msgid "Downloading the update... %(percent)s%%"
+msgstr "Завантаження оновлення... %(percent)s%%"
+
+#: app/update_ui.py:217
+msgid "Installing the update..."
+msgstr "Встановлення оновлення..."
+
+#: app/update_ui.py:236
+msgid "Restarting the app..."
+msgstr "Перезапуск програми..."
+
+#: app/update_ui.py:258
+msgid "Update failed"
+msgstr "Не вдалося оновити"
+
+#: app/update_ui.py:262
+msgid "Your current version keeps working."
+msgstr "Поточна версія працює далі."
+
+#: app/update_ui.py:268
+msgid "Close"
+msgstr "Закрити"
+
+#: app/update_ui.py:270
+msgid "Download manually"
+msgstr "Завантажити вручну"
+
+#: app/update_ui.py:305
+#, python-format
+msgid "The app was updated to version %(version)s."
+msgstr "Програму оновлено до версії %(version)s."
 

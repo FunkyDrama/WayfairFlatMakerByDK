@@ -13,6 +13,10 @@ LATEST_RELEASE_API_URL = (
     f"https://api.github.com/repos/{GITHUB_REPOSITORY}/releases/latest"
 )
 UPDATE_CHECK_TIMEOUT_SECONDS = 10
+# Release asset with the SHA-256 of each build archive. The archives themselves
+# are private (they contain the API key), but their checksums are public, so
+# the app can verify a download before installing it.
+CHECKSUMS_ASSET_NAME = "SHA256SUMS.txt"
 
 
 @dataclass(frozen=True)
@@ -21,6 +25,8 @@ class ReleaseInfo:
 
     version: str
     page_url: str
+    # ``None`` for releases published before the app could update itself.
+    checksums_url: str | None = None
 
 
 def parse_version(value: str) -> tuple[int, ...]:
@@ -62,7 +68,24 @@ def fetch_latest_release() -> ReleaseInfo | None:
     page_url = data.get("html_url")
     if not isinstance(version, str) or not isinstance(page_url, str):
         return None
-    return ReleaseInfo(version=version.lstrip("v"), page_url=page_url)
+    return ReleaseInfo(
+        version=version.lstrip("v"),
+        page_url=page_url,
+        checksums_url=find_checksums_url(data.get("assets")),
+    )
+
+
+def find_checksums_url(assets: object) -> str | None:
+    """Return the download link of the release's checksum file, if it has one."""
+
+    if not isinstance(assets, list):
+        return None
+    for asset in assets:
+        if isinstance(asset, dict) and asset.get("name") == CHECKSUMS_ASSET_NAME:
+            url = asset.get("browser_download_url")
+            if isinstance(url, str) and url.startswith("https://"):
+                return url
+    return None
 
 
 def direct_download_url(url: str) -> str:

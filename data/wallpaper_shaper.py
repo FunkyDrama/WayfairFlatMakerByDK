@@ -110,7 +110,7 @@ class WallpaperDataShaper(BaseDataShaper):
                 "temporary decor."
             ),
             feature_bullet_6=(
-                "40-inch wide panels reduce seams and simplify pattern alignment."
+                "Wide panels reduce seams and simplify pattern alignment."
             ),
             feature_bullet_7="Made to order and custom printed in the USA with HP Latex inks.",
             feature_bullet_8=(

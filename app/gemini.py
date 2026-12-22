@@ -68,7 +68,12 @@ SYSTEM_INSTRUCTION = (
     "- Plain text only: no line breaks, bullet characters, markdown, or extra "
     "spacing.\n"
     "- Use search phrases naturally; never stuff keywords or repeat the same "
-    "phrase."
+    "phrase.\n"
+    # Wayfair removes listings whose name, copy, or bullets state a width that
+    # differs from the listing's width column, even a true one (panel width).
+    "- Never state a width, height, length, or any other size or measurement, "
+    "in digits or in words. Speak of sizes only in general terms, such as "
+    "multiple sizes or wide panels."
 )
 
 TITLE_KEYWORD_SCHEMA: dict[str, Any] = {
@@ -824,7 +829,7 @@ def benefit_guidance_for_print_type(
         return (
             "Approved wallpaper facts: available in four finishes/material options "
             "(Smooth Peel & Stick, Luxury Canvas Texture, Non-Woven Wallpaper, and "
-            "Premium Non-Woven); 40-inch wide panels help reduce seams, simplify "
+            "Premium Non-Woven); wide panels help reduce seams, simplify "
             "installation, improve pattern alignment, and create a cleaner finished "
             "look; custom printed in the USA; made to order; printed with HP Latex "
             "inks; designed for bedrooms, nurseries, living rooms, offices, kids "

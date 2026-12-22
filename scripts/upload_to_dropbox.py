@@ -12,10 +12,15 @@ needs the ``files.content.write`` permission.
 
 Builds are kept out of GitHub artifacts because, in a public repository, any
 signed-in GitHub user can download those, and the builds contain the API key.
+
+In GitHub Actions the SHA-256 of the uploaded file becomes the step output
+``sha256``. The release publishes it, and the app checks a downloaded update
+against it before installing.
 """
 
 import argparse
 import base64
+import hashlib
 import json
 import os
 from pathlib import Path
@@ -103,6 +108,27 @@ def upload(token: str, source: Path, destination: str) -> None:
     print(f"Uploaded {source.name} ({size // (1024 * 1024)} MB) to {destination}")
 
 
+def sha256_of(source: Path) -> str:
+    """Return the SHA-256 of a file as lowercase hex."""
+
+    digest = hashlib.sha256()
+    with source.open("rb") as file:
+        while chunk := file.read(1024 * 1024):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def publish_checksum(source: Path) -> None:
+    """Print the file's SHA-256 and expose it as a GitHub Actions step output."""
+
+    checksum = sha256_of(source)
+    print(f"SHA-256 of {source.name}: {checksum}")
+    output_file = os.environ.get("GITHUB_OUTPUT")
+    if output_file:
+        with open(output_file, "a", encoding="utf-8") as output:
+            output.write(f"sha256={checksum}\n")
+
+
 def main() -> None:
     """Upload every given file into the Dropbox folder."""
 
@@ -123,6 +149,7 @@ def main() -> None:
         if not source.is_file():
             raise SystemExit(f"Not a file: {source}")
         upload(token, source, f"{folder}/{source.name}")
+        publish_checksum(source)
 
 
 if __name__ == "__main__":

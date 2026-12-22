@@ -20,6 +20,8 @@ env:
 jobs:
   build-windows:
     runs-on: windows-latest
+    outputs:
+      sha256: ${{ steps.upload.outputs.sha256 }}
 
     steps:
       - name: Checkout
@@ -59,9 +61,17 @@ jobs:
         shell: pwsh
         run: Compress-Archive -Path dist/* -DestinationPath "WayfairFlatMakerByDK_Windows${env:BUILD_SUFFIX}.zip"
 
+      # Installs the build in a temporary folder, starts it, and updates it with
+      # this archive the way a running app does. A build whose updater is broken
+      # must not reach the operators: they could no longer update out of it.
+      - name: Check self-update
+        shell: pwsh
+        run: poetry run python scripts/check_self_update.py "WayfairFlatMakerByDK_Windows${env:BUILD_SUFFIX}.zip"
+
       # PowerShell, not Git Bash: Git Bash rewrites "/Folder" arguments into
       # Windows paths such as "C:/Program Files/Git/Folder".
       - name: Upload Windows app to Dropbox
+        id: upload
         shell: pwsh
         env:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
@@ -71,6 +81,8 @@ jobs:
 
   build-macos:
     runs-on: macos-latest
+    outputs:
+      sha256: ${{ steps.upload.outputs.sha256 }}
 
     steps:
       - name: Checkout
@@ -121,7 +133,12 @@ jobs:
       - name: Package macOS app
         run: ditto -c -k --keepParent build/macos/*.app "WayfairFlatMakerByDK_macOS${BUILD_SUFFIX}.zip"
 
+      # See the Windows job: a build that cannot update itself is not uploaded.
+      - name: Check self-update
+        run: poetry run python scripts/check_self_update.py "WayfairFlatMakerByDK_macOS${BUILD_SUFFIX}.zip"
+
       - name: Upload macOS app to Dropbox
+        id: upload
         env:
           DROPBOX_APP_KEY: ${{ secrets.DROPBOX_APP_KEY }}
           DROPBOX_APP_SECRET: ${{ secrets.DROPBOX_APP_SECRET }}
@@ -147,13 +164,31 @@ jobs:
             exit 1
           fi
 
+      # The archives are private, their checksums are not: the app downloads this
+      # file and installs an update only when the archive's SHA-256 matches.
+      - name: Write checksums
+        env:
+          MACOS_SHA256: ${{ needs.build-macos.outputs.sha256 }}
+          WINDOWS_SHA256: ${{ needs.build-windows.outputs.sha256 }}
+        run: |
+          if [ ${#MACOS_SHA256} -ne 64 ] || [ ${#WINDOWS_SHA256} -ne 64 ]; then
+            echo "A build job did not report the checksum of its archive"
+            exit 1
+          fi
+          printf '%s  %s\n' \
+            "$MACOS_SHA256" "WayfairFlatMakerByDK_macOS.zip" \
+            "$WINDOWS_SHA256" "WayfairFlatMakerByDK_Windows.zip" > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+
       - name: Publish release notes
         uses: softprops/action-gh-release@v2
         with:
+          files: SHA256SUMS.txt
+          fail_on_unmatched_files: true
           body: |
             ## How to update
 
-            1. Press **Download** in the app's "Update available" window. If your version has no such button, ask the administrator for the download link.
-            2. Close Wayfair Flat Maker.
-            3. Replace the old app with the new one and start it again.
+            Press **Update** in the app's "Update available" window. The app downloads the new version, checks it, installs it, and restarts.
+
+            Version 7.2.0 and older cannot update themselves yet: press **Download** there (or ask the administrator for the link), close the app, and replace it with the new one. From then on updates are one click.
           generate_release_notes: true

@@ -27,16 +27,6 @@ def get_size_fields(row: ft.Row) -> tuple[ft.TextField, ft.TextField]:
     return cast(tuple[ft.TextField, ft.TextField], row.data)
 
 
-def is_height_first(print_type_value: str | None) -> bool:
-    """Return ``True`` when the size rows show height before width.
-
-    Wallpaper sizes are written height x width everywhere else in the
-    business, so the form asks for them in that order.
-    """
-
-    return print_type_value == "wallpapers"
-
-
 def get_radio_control(group: ft.RadioGroup, index: int) -> ft.Radio:
     """Return a strongly typed radio control from a radio group row."""
 
@@ -46,18 +36,14 @@ def get_radio_control(group: ft.RadioGroup, index: int) -> ft.Radio:
 
 
 def refresh_size_hints(maker: "WayfairFlatMaker") -> None:
-    """Refresh the hints and the field order of all size rows."""
+    """Refresh the hints of all size rows."""
 
     width_hints, height_hints = maker.hint_sets()
-    height_first = is_height_first(maker.print_type_dd.value)
     for index, control in enumerate(maker.sizes_column.controls):
         row = cast(ft.Row, control)
         width_field, height_field = get_size_fields(row)
         width_field.hint_text = width_hints[index % len(width_hints)]
         height_field.hint_text = height_hints[index % len(height_hints)]
-        row.controls = (
-            [height_field, width_field] if height_first else [width_field, height_field]
-        )
 
 
 def handle_print_type_change(maker: "WayfairFlatMaker") -> None:
